@@ -793,8 +793,8 @@ var TASKS=[
   short:'Аукцион № 0301-2026-114 → предложение на один шаг ниже лучшего',
   done:function(){var au=S.D.auction;return au.myBest!=null&&au.myBest<=au.startBest-au.step}},
  {id:'T5',role:'commission',title:'Рассмотрение заявок и выбор победителя',
-  text:'Вы — член комиссии. Откройте рассмотрение заявок по закупке № 0301-2026-109 «Ремонт кровли учебного корпуса». Примите решения по нерассмотренным заявкам:<br>• ИП Гарипов Р. Р. — <b>не соответствует</b>, основание: «Нет выписки СРО»;<br>• ООО «Уфа-Ремонт» — <b>соответствует</b>.<br>Сохраните решения, перейдите к итогам и зафиксируйте победителя — участника с наименьшей ценой среди соответствующих заявок.',
-  short:'№ 0301-2026-109: Гарипов — не соответствует («Нет выписки СРО»), Уфа-Ремонт — соответствует → итоги → победитель',
+  text:'Вы — член комиссии. Откройте рассмотрение заявок по закупке № 0301-2026-109 «Ремонт кровли учебного корпуса». Примите решения по нерассмотренным заявкам:<br>• ИП Гарипов Р. Р. — <b>не соответствует</b>, основание: «Нет выписки СРО»;<br>• ООО «Уфа-Ремонт» — <b>соответствует</b>.<br>Сохраните решения и перейдите к итогам. Победителем зафиксируйте участника с <b>наименьшей ценой среди всех заявок, признанных соответствующими</b> (в том числе рассмотренных до вас).',
+  short:'№ 0301-2026-109: Гарипов — не соответствует («Нет выписки СРО»), Уфа-Ремонт — соответствует → итоги → победитель: наименьшая цена среди всех соответствующих',
   done:function(){var p=P('0301-2026-109');return p.stage==='results'&&p.winnerApp==='З-109-01'}},
  {id:'T6',role:'customer',title:'Завершение закупки и отчёт из архива',
   text:'Вы — сотрудник заказчика. Завершите закупку № 0301-2026-098 «Программное обеспечение САПР», по которой подведены итоги. Затем найдите её в архиве и сформируйте по ней отчёт.',
@@ -1142,7 +1142,7 @@ document.addEventListener('click',function(ev){
   if(!S.test||S.test.i==null||S.screen==='intro'||S.screen==='seq'||S.screen==='survey')return;
   if(ev.target.closest('#testbar'))return;
   var hit=ev.target.closest('a,button,input,select,textarea,label,summary,option,[data-act],[data-go],[data-menu],[data-qc],[tabindex]');
-  if(hit&&hit.dataset&&hit.dataset.act==='m_bg'&&ev.target===hit)hit=null;
+  if(hit&&hit.dataset&&hit.dataset.act==='m_bg')hit=null;
   var id=hit?(hit.dataset.act||hit.dataset.go||hit.dataset.menu||hit.id||hit.tagName.toLowerCase()):(ev.target.tagName.toLowerCase()+(typeof ev.target.className==='string'&&ev.target.className?'.'+ev.target.className.split(' ')[0]:''));
   LOG.rec('ui_click','ui',id,hit?'success':'miss',null,{value:{x:Math.round(ev.clientX),y:Math.round(ev.clientY)}});
 },true);
