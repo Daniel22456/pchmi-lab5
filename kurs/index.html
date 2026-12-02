@@ -393,6 +393,9 @@ function A(id){return S.D.A.filter(function(a){return a.id===id})[0]}
 function hist(p,what){var d=new Date();p.history.push({t:TODAY+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),who:U()?U().name:'—',what:what})}
 
 /* права доступа к разделам (ЛР3, состояние меню M1): Д — доступно, П — просмотр, '-' — недоступно */
+/* v3: команды, доступные роли (быстрые команды, горячие клавиши, справка) */
+var ROLE_CMD={customer:['create','search','apps','auc','arch','report'],supplier:['search','apps','auc','arch'],commission:['search','apps','rev','auc','arch','report']};
+function canCmd(k){return !S.role||ROLE_CMD[S.role].indexOf(k)>=0}
 var MENU=[
  {k:'home',label:'Главная',sc:'F1',acc:{customer:'Д',supplier:'Д',commission:'Д'}},
  {k:'purch',label:'Закупки',sc:'F2',acc:{customer:'Д',supplier:'Д',commission:'Д'}},
@@ -426,7 +429,7 @@ function header(){
   var u=U();
   var nav=MENU.map(function(m){
     var a=m.acc[S.role],lab=(m.lbl&&m.lbl[S.role])||m.label,cur=SC_MENU[S.screen]===m.k;
-    if(a==='-')return '<li><a class="off" data-menu="'+m.k+'" title="Недоступно для вашей роли">'+I('lock')+esc(lab)+'</a></li>';
+    if(a==='-')return '';  /* v3: разделы, недоступные роли, не показываются */
     return '<li><a class="'+(cur?'cur ':'')+(a==='П'?'ro':'')+'" data-menu="'+m.k+'">'+esc(lab)+'</a></li>';
   }).join('');
   return '<header class="hdr"><div class="hdr-in">'+
@@ -772,14 +775,14 @@ function reportHTML(r){
 SCREENS.F12=function(){
   var QL={create:'Создать закупку',apps:'Заявки',report:'Сформировать отчёт',search:'Поиск закупки',auc:'Текущий аукцион',arch:'Архив',rev:'Очередь рассмотрения'};
   return crumbs([['Главная','F1'],['Настройки']])+'<h1 class="t" style="margin-bottom:24px">Настройки</h1><div class="grid">'+
-   '<div class="panel accent c6"><h3 class="t">Панель быстрых команд</h3><ul class="links">'+Object.keys(QL).map(function(k){return '<li><label style="display:flex;gap:12px;align-items:center;cursor:pointer"><input type="checkbox" data-qc="'+k+'"'+(S.settings.quick.indexOf(k)>=0?' checked':'')+'>'+QL[k]+'</label></li>'}).join('')+'</ul></div>'+
-   '<div class="panel steel c6"><h3 class="t">Горячие клавиши</h3><table class="list"><thead><tr><th>Команда</th><th>Сочетание</th></tr></thead><tbody><tr><td>Главная</td><td>Alt+H</td></tr><tr><td>Создать закупку</td><td>Alt+N</td></tr><tr><td>Поиск закупки</td><td>Alt+F</td></tr><tr><td>Заявки</td><td>Alt+2</td></tr><tr><td>Рассмотрение</td><td>Alt+3</td></tr><tr><td>Аукцион</td><td>Alt+4</td></tr><tr><td>Архив</td><td>Alt+6</td></tr><tr><td>Отчёт</td><td>Alt+R</td></tr></tbody></table></div></div>';
+   '<div class="panel accent c6"><h3 class="t">Панель быстрых команд</h3><ul class="links">'+Object.keys(QL).filter(canCmd).map(function(k){return '<li><label style="display:flex;gap:12px;align-items:center;cursor:pointer"><input type="checkbox" data-qc="'+k+'"'+(S.settings.quick.indexOf(k)>=0?' checked':'')+'>'+QL[k]+'</label></li>'}).join('')+'</ul></div>'+
+   '<div class="panel steel c6"><h3 class="t">Горячие клавиши</h3><table class="list"><thead><tr><th>Команда</th><th>Сочетание</th></tr></thead><tbody>'+[['home','Главная','Alt+H'],['create','Создать закупку','Alt+N'],['search','Поиск закупки','Alt+F'],['apps','Заявки','Alt+2'],['rev','Рассмотрение','Alt+3'],['auc','Аукцион','Alt+4'],['arch','Архив','Alt+6'],['report','Отчёт','Alt+R']].filter(function(h){return h[0]==='home'||canCmd(h[0])}).map(function(h){return '<tr><td>'+h[1]+'</td><td>'+h[2]+'</td></tr>'}).join('')+'</tbody></table></div></div>';
 };
 SCREENS.HELP=function(){
   return crumbs([['Главная','F1'],['Справка']])+'<h1 class="t" style="margin-bottom:24px">Справка</h1><div class="panel"><ul class="feed">'+
-   '<li><b>Создание закупки.</b> Главная → «Создать закупку» → заполните поля → прикрепите документы → «Сохранить черновик» → в карточке «Опубликовать».</li>'+
-   '<li><b>Подача заявки.</b> Закупки → фильтры → карточка закупки → «Подать заявку» → цена, срок, документы → «Отправить заявку».</li>'+
-   '<li><b>Рассмотрение.</b> Рассмотрение → закупка → решения по каждой заявке → «Сохранить решения» → «Перейти к итогам» → победитель.</li>'+
+   (canCmd('create')?'<li><b>Создание закупки.</b> Главная → «Создать закупку» → заполните поля → прикрепите документы → «Сохранить черновик» → в карточке «Опубликовать».</li>':'')+
+   (S.role!=='supplier'?'':'<li><b>Подача заявки.</b> Закупки → фильтры → карточка закупки → «Подать заявку» → цена, срок, документы → «Отправить заявку».</li>')+
+   (canCmd('rev')?'<li><b>Рассмотрение.</b> Рассмотрение → закупка → решения по каждой заявке → «Сохранить решения» → «Перейти к итогам» → победитель.</li>':'')+
    '<li><b>Архив.</b> Завершённые закупки доступны только для просмотра; из архивной карточки можно сформировать отчёт.</li></ul></div>';
 };
 
@@ -1256,9 +1259,9 @@ document.addEventListener('keydown',function(ev){
   if(!k)return;ev.preventDefault();
   LOG.rec('hotkey','command',k,'success',null,{detail:'Alt+'+ev.key});
   if(k==='home')return go('F1',{},'hotkey');
-  if(k==='create'){if(S.role==='customer')ACT.create();else toast('Команда недоступна для вашей роли',true);return}
+  if(k==='create'){if(S.role==='customer')ACT.create();else LOG.rec('hotkey','command',k,'failure',null,{error:'access_denied'});return}
   var it=MENU.filter(function(x){return x.k===({search:'purch',apps:'apps',rev:'rev',auc:'auc',arch:'arch',report:'rep'})[k]})[0];
-  if(it.acc[S.role]==='-'){LOG.rec('menu_select','menu',it.k,'failure',null,{error:'access_denied'});toast('Раздел недоступен для вашей роли',true);return}
+  if(it.acc[S.role]==='-'){LOG.rec('menu_select','menu',it.k,'failure',null,{error:'access_denied'});return}
   go(it.sc,{},'hotkey');
 });
 window.addEventListener('beforeunload',function(){if(S.test)LOG.rec('page_unload','session',LOG.ctx.session_id,'interrupted')});
